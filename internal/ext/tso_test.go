@@ -47,6 +47,7 @@ func (f *fakeTSO) Expect(text string, _ time.Duration) error {
 func (f *fakeTSO) Screen() []string                   { return f.screen }
 func (f *fakeTSO) Cursor() (int, int)                 { return 3, 1 }
 func (f *fakeTSO) Color(row, col int) (string, error) { return "blue", nil }
+func (f *fakeTSO) BadAttrs() []string                 { return []string{"SA 41=40 at 156 (row 2, col 77)"} }
 
 func TestTSOTest(t *testing.T) {
 	v := setup(t, map[string]string{
@@ -58,6 +59,7 @@ return function(t)
   local r, c = t:cursor()
   assert(r == 3 and c == 1 and #t:screen() == 3)
   assert(t:color(1, 1) == "blue")
+  assert(t:badattrs()[1] == "SA 41=40 at 156 (row 2, col 77)")
   t:pf(3)
 end`,
 		"test/tso/broken.lua": `

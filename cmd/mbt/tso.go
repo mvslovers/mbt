@@ -77,6 +77,14 @@ func (t *tsoSession) Screen() []string                   { return t.s.Screen() }
 func (t *tsoSession) Cursor() (int, int)                 { r, c := t.s.Cursor(); return r + 1, c + 1 }
 func (t *tsoSession) Color(row, col int) (string, error) { return t.s.Color(row-1, col-1) }
 
+func (t *tsoSession) BadAttrs() []string {
+	var out []string
+	for _, b := range t.s.BadAttrs() {
+		out = append(out, b.String())
+	}
+	return out
+}
+
 // cmdTestTSO: mbt test --tso -- the interactive tests in test/tso/*.lua,
 // one TSO logon each, through the target's [tn3270].
 func cmdTestTSO(args []string) int {

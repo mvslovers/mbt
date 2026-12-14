@@ -48,6 +48,9 @@ type screen struct {
 	fcolor []byte
 	ccolor []byte
 	cursor int
+	// bad holds the attribute pairs of the host writes that are not valid
+	// (checkAttr), until Session.BadAttrs hands them out.
+	bad []BadAttr
 }
 
 // newScreen is a model 2 screen: 24x80, the alternate the same.
@@ -89,6 +92,46 @@ func (s *screen) erase() {
 		s.ccolor[i] = 0
 	}
 	s.cursor = 0
+}
+
+// BadAttr is an attribute pair in SFE, MF or SA that the 3270 data stream
+// does not define: a terminal such as IBM Personal Communications refuses
+// the whole screen with PROG753.
+type BadAttr struct {
+	Order     string // "SFE", "MF" or "SA"
+	Type, Val byte
+	Pos       int // buffer address, from 0: where the order's field or character lands
+	Row, Col  int // the same as row and column, from 1
+}
+
+func (b BadAttr) String() string {
+	return fmt.Sprintf("%s %02X=%02X at %d (row %d, col %d)", b.Order, b.Type, b.Val, b.Pos, b.Row, b.Col)
+}
+
+// validAttr says whether val is defined for the attribute type typ.  Only the
+// types listed here are judged; every other one (character set, transparency,
+// validation, outlining) is valid, so there is no false alarm on what the
+// driver has no table for.
+func validAttr(order string, typ, val byte) bool {
+	colour := func() bool { return val == 0x00 || val >= 0xF0 && val <= 0xF7 }
+	switch typ {
+	case 0x00: // SA: all character attributes to the default
+		return order != "SA" || val == 0x00
+	case 0x41: // extended highlighting
+		return val == 0x00 || val == 0xF0 || val == 0xF1 || val == 0xF2 || val == 0xF4
+	case 0x42, 0x45: // foreground, background colour
+		return colour()
+	}
+	return true
+}
+
+// checkAttr records an attribute pair at buffer address pos that is not valid.
+func (s *screen) checkAttr(order string, pos int, typ, val byte) {
+	if validAttr(order, typ, val) {
+		return
+	}
+	s.bad = append(s.bad, BadAttr{Order: order, Type: typ, Val: val, Pos: pos,
+		Row: pos/s.cols + 1, Col: pos%s.cols + 1})
 }
 
 // addr encodes a buffer address for an inbound record: 12-bit coded while

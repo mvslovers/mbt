@@ -27,6 +27,9 @@ type TSO interface {
 	Cursor() (row, col int)
 	// Color is the colour shown at row, col (from 1) on a 3279.
 	Color(row, col int) (string, error)
+	// BadAttrs lists the attribute pairs in the host's writes that the 3270
+	// data stream does not define, since the last call, and clears them.
+	BadAttrs() []string
 }
 
 // TSOTests lists test/tso/*.lua, sorted; the name is the file's, upper case.
@@ -229,6 +232,9 @@ func (e *Engine) tsoTable(s TSO, info map[string]any, loggedOn *bool) rt.Value {
 			return nil, err
 		}
 		return k.PushingNext1(th.Runtime, rt.StringValue(c)), nil
+	})
+	method("badattrs", 1, func(th *rt.Thread, k *rt.GoCont) (rt.Cont, error) {
+		return k.PushingNext1(th.Runtime, toLua(s.BadAttrs())), nil
 	})
 	method("cursor", 1, func(th *rt.Thread, k *rt.GoCont) (rt.Cont, error) {
 		r, c := s.Cursor()

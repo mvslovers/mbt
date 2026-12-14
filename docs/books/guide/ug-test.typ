@@ -282,6 +282,11 @@ end
   [#cmd("t:color(")#var("row")#cmd(", ")#var("col")#cmd(")")], [the colour
     at a position, counted from 1: a name such as #cmd("\"red\"") or
     #cmd("\"green\"").],
+  [#cmd("t:badattrs()")], [the attribute pairs in the data stream that the
+    3270 does not define, since the last call. An emulator such as IBM
+    Personal Communications refuses a screen with one of them, x3270
+    does not\; a test that calls #cmd("t:badattrs()") after each screen
+    finds it. Empty when all are valid.],
   [#cmd("t.testlib")], [the name of the test library #cmd("mbt test
     --mvs") uses, for a session that calls one of the tests.],
 )
