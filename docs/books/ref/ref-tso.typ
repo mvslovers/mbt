@@ -70,6 +70,23 @@ end
     and intensified red. On a screen without fields the colour is green.
     A blank cell has a colour too, although it shows none. A position off
     the screen is an error.],
+  [#cmd("t:badattrs()")], [the attribute pairs of the host's writes that the
+    3270 data stream does not define, since the last call, which clears
+    them: a list of strings, empty when all were valid. A string is
+    #cmd("ORDER TT=VV at ADDR (row R, col C)"): the order #cmd("SFE"),
+    #cmd("MF") or #cmd("SA"), the attribute type #cmd("TT") and the value
+    #cmd("VV") as two capital hex digits, the buffer address #cmd("ADDR")
+    from 0 in decimal, and the same place as row and column from 1, like
+    #cmd("t:cursor()"). For #cmd("SA") it is the place of the next
+    character. Example: #cmd("\"SA 41=40 at 156 (row 2, col 77)\"").
+    Judged are extended highlighting (#cmd("41"): #cmd("00"), #cmd("F0"),
+    #cmd("F1"), #cmd("F2"), #cmd("F4")), foreground (#cmd("42")) and
+    background (#cmd("45")) colour (#cmd("00"), #cmd("F0") to #cmd("F7")),
+    and #cmd("SA") type #cmd("00") (only with #cmd("00")). Some emulators
+    take #cmd("F8") to #cmd("FF") as more colours, but ISPF on MVS 3.8j
+    does not send them, so they count as a violation. Other types are not
+    judged. x3270 ignores an undefined value, IBM Personal Communications
+    refuses the screen (PROG753).],
   [#cmd("t.user")], [the TN3270 user.],
   [#cmd("t.testlib")], [the name of the test library of #cmd("mbt test
     --mvs").],

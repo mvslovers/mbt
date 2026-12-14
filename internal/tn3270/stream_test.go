@@ -346,3 +346,45 @@ func TestColors(t *testing.T) {
 		t.Errorf("SFE: % X", s.buf[:4])
 	}
 }
+
+func TestBadAttrs(t *testing.T) {
+	s := newScreen()
+	a1, a2 := encodeAddr(156)
+	valid := []byte{cmdEW, 0xC3, orderSBA, a1, a2,
+		orderSFE, 0x04, 0xC0, 0x60, 0x41, 0xF4, 0x42, 0xF7, 0x45, 0xF0,
+		orderSA, 0x41, 0xF1, orderSA, 0x42, 0xF2, orderSA, 0x43, 0xF9, orderSA, 0x46, 0xFF, // not judged
+		orderSA, 0x00, 0x00, orderMF, 0x01, 0x41, 0x00, 0xC1,
+		orderSA, 0x4A, 0xFF} // a type the driver does not know
+	if _, err := s.process(valid); err != nil {
+		t.Fatal(err)
+	}
+	if len(s.bad) != 0 {
+		t.Fatalf("valid pairs reported: %v", s.bad)
+	}
+	b1, b2 := encodeAddr(1000)
+	rec := []byte{cmdEW, 0xC3, orderSBA, a1, a2,
+		orderSF, 0x60, orderSA, 0x41, 0x40, orderSA, 0x42, 0xF1, 0x40, // the case of sdsf#82
+		orderSFE, 0x02, 0xC0, 0x60, 0x42, 0xF8,
+		orderSA, 0x00, 0x01,
+		orderSA, 0x41, 0xF3,
+		orderSBA, b1, b2, orderMF, 0x01, 0x41, 0x40, // no field at the address
+		orderSA, 0x41} // truncated: what came before is still reported
+	if _, err := s.process(rec); err != errTruncated {
+		t.Fatalf("err = %v", err)
+	}
+	want := []string{
+		"SA 41=40 at 157 (row 2, col 78)",
+		"SFE 42=F8 at 158 (row 2, col 79)",
+		"SA 00=01 at 159 (row 2, col 80)",
+		"SA 41=F3 at 159 (row 2, col 80)",
+		"MF 41=40 at 1000 (row 13, col 41)",
+	}
+	if len(s.bad) != len(want) {
+		t.Fatalf("got %v", s.bad)
+	}
+	for i, w := range want {
+		if got := s.bad[i].String(); got != w {
+			t.Errorf("%d: %q, want %q", i, got, w)
+		}
+	}
+}

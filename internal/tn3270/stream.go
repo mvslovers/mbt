@@ -173,6 +173,7 @@ func (s *screen) write(data []byte) (hostResult, error) {
 			}
 			a, c := byte(0), byte(0)
 			for k := 0; k < np; k++ {
+				s.checkAttr("SFE", pos, data[i+2+2*k], data[i+3+2*k])
 				switch data[i+2+2*k] {
 				case 0xC0: // the 3270 field attribute
 					a = data[i+3+2*k]
@@ -191,6 +192,9 @@ func (s *screen) write(data []byte) (hostResult, error) {
 			np := int(data[i+1])
 			if !need(i, 1+2*np) {
 				return res, errTruncated
+			}
+			for k := 0; k < np; k++ {
+				s.checkAttr("MF", pos, data[i+2+2*k], data[i+3+2*k])
 			}
 			if s.attr[pos] >= 0 {
 				for k := 0; k < np; k++ {
@@ -247,6 +251,7 @@ func (s *screen) write(data []byte) (hostResult, error) {
 			if !need(i, 2) {
 				return res, errTruncated
 			}
+			s.checkAttr("SA", pos, data[i+1], data[i+2])
 			switch data[i+1] {
 			case 0x00: // all character attributes back to the field's
 				sa = 0

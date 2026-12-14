@@ -184,6 +184,15 @@ func (s *Session) Color(row, col int) (string, error) {
 	return s.scr.color(row*s.scr.cols + col), nil
 }
 
+// BadAttrs returns the attribute pairs of SFE, MF and SA orders that the
+// host sent and the 3270 data stream does not define, since the last call,
+// and clears them.  Row and column of a BadAttr count from 1.
+func (s *Session) BadAttrs() []BadAttr {
+	b := s.scr.bad
+	s.scr.bad = nil
+	return b
+}
+
 // SetCursor moves the cursor, 0-based.
 func (s *Session) SetCursor(row, col int) error {
 	if row < 0 || row >= s.scr.rows || col < 0 || col >= s.scr.cols {
