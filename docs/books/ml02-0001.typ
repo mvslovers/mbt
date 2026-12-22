@@ -18,7 +18,8 @@
     Comments on this book may be addressed to the issue tracker of the
     mvslovers/mbt repository on GitHub.
 
-    © Copyright Mike Großmann 2026. All rights reserved.
+    © Copyright Mike Großmann 2026. This book is part of MBT and is
+    distributed under the MIT License.
   ],
 )
 
