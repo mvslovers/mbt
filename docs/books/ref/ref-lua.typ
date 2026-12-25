@@ -132,8 +132,7 @@ that made them changed: the task itself, the Lua files loaded, the
     #cmd("users = {")#var("alias")#cmd(" = user}") where the target has
     further users), and
     where the target has them #cmd("hercules = {url, user}"),
-    #cmd("ssh = {host, user, port}"), #cmd("tn3270 = {host, port, tls,
-    user}"). An error when the command has no target.],
+    #cmd("ssh = {host, user, port}"), #cmd("tn3270 = {host, port, tls, user}"). An error when the command has no target.],
   [#cmd("ctx.console(")#var("cmd")#cmd(")")], [an operator command through
     the target's console chain. Returns the reply lines and the channel
     that delivered it\; under #cmd("--dry-run"), an empty list.],
@@ -159,8 +158,7 @@ that made them changed: the task itself, the Lua files loaded, the
     gets it must never log it off: the session is MBT's.],
   [#cmd("ctx.mvs.session{ user }")], [a session of its own, logged on as the
     main user or as #cmd("user = \"")#var("alias")#cmd("\""): every logon
-    is a session of its own. #cmd("s:request{ method, path, body,
-    content_type }") as above\; #cmd("s:token()")\; #cmd("s:logout()")
+    is a session of its own. #cmd("s:request{ method, path, body, content_type }") as above\; #cmd("s:token()")\; #cmd("s:logout()")
     returns the status of the logoff (#cmd("204")). After a 401 it does not
     log on again, so a test sees it. A session still open is logged off when
     the command ends.],

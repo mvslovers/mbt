@@ -99,8 +99,7 @@ the directory #cmd(".mbt") of that project, which is not committed
 MBT asks the GitHub API when it fetches dependencies, tools, plugins or
 another version of itself. Without a token, GitHub allows 60 requests an
 hour, shared by everything on the machine, and with several projects that
-limit is soon reached: MBT then reports #cmd("GitHub API rate limit
-reached"). Any token lifts the limit, and it needs no permissions. With the
+limit is soon reached: MBT then reports #cmd("GitHub API rate limit reached"). Any token lifts the limit, and it needs no permissions. With the
 #cmd("gh") command:
 
 ```

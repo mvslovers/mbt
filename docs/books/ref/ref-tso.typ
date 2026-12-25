@@ -88,8 +88,7 @@ end
     judged. x3270 ignores an undefined value, IBM Personal Communications
     refuses the screen (PROG753).],
   [#cmd("t.user")], [the TN3270 user.],
-  [#cmd("t.testlib")], [the name of the test library of #cmd("mbt test
-    --mvs").],
+  [#cmd("t.testlib")], [the name of the test library of #cmd("mbt test --mvs").],
   [#cmd("t.fixtures")], [the data sets of #cmd("[tso.NAME] fixtures"):
     #var("KEY")#cmd(" = ")#var("name") (@ref-tso-fixtures). Empty for a
     test without any.],

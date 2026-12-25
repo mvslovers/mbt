@@ -111,8 +111,7 @@ For #cmd("mbt test --tso").
 
 #table(columns: (1.2in, 1.3in, 1fr),
   [Key], [Default], [Meaning],
-  [#cmd("order")], [#cmd("[\"mvsmf\"]"), and #cmd("[\"mvsmf\",
-    \"hercules\"]") when the target has #cmd("[hercules]")], [the channels
+  [#cmd("order")], [#cmd("[\"mvsmf\"]"), and #cmd("[\"mvsmf\", \"hercules\"]") when the target has #cmd("[hercules]")], [the channels
     for operator commands, in the order they are tried. A channel is
     tried only when the one before certainly did not deliver. Naming
     #cmd("hercules") without its section, or an unknown channel, is an

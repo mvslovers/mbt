@@ -65,8 +65,7 @@ the MBT 2 forms #cmd("[[module]]") and #cmd("[[test]]").
 
 == [dependencies] <ref-toml-deps>
 
-One key per dependency: #cmd("\"")#var("owner")#cmd("/")#var("repo")#cmd("\" =
-\"")#var("range")#cmd("\""). A range is one or more conditions joined by
+One key per dependency: #cmd("\"")#var("owner")#cmd("/")#var("repo")#cmd("\" = \"")#var("range")#cmd("\""). A range is one or more conditions joined by
 commas:
 
 #table(columns: (1.3in, 1fr),
@@ -145,8 +144,7 @@ the #cmd("-I") options for the dependencies, #cmd("include/") and
     workstation.],
   [#cmd("cflags")], [#cmd("[]")], [options after #cmd("[build] cflags").],
   [#cmd("sources")], [#cmd("[]")], [further sources linked into every test.],
-  [#cmd("replace")], [#cmd("{}")], [#cmd("{ \"")#var("source")#cmd("\" =
-    \"")#var("other")#cmd("\" }"): use #var("other") instead of
+  [#cmd("replace")], [#cmd("{}")], [#cmd("{ \"")#var("source")#cmd("\" = \"")#var("other")#cmd("\" }"): use #var("other") instead of
     #var("source").],
 )
 
@@ -522,8 +520,7 @@ In #cmd("asset") and #cmd("bin"), #cmd("{name}"), #cmd("{version}"),
 
 == [plugins] <ref-toml-plugins>
 
-One key per plugin: #cmd("\"")#var("owner")#cmd("/")#var("repo")#cmd("\" =
-\"")#var("range")#cmd("\""), with the ranges of #cmd("[dependencies]").
+One key per plugin: #cmd("\"")#var("owner")#cmd("/")#var("repo")#cmd("\" = \"")#var("range")#cmd("\""), with the ranges of #cmd("[dependencies]").
 
 == Reserved <ref-toml-reserved>
 

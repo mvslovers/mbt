@@ -173,8 +173,7 @@ passes only when both end with 0. #cmd("--only") #var("NAME") runs a subset,
 *Arguments.* #cmd("parm") becomes the #cmd("PARM=") of the batch step and
 the argument of the #cmd("CALL") under TSO, and reaches
 #cmd("main(argc, argv)") in both. A test whose right answer depends on where
-it runs gets the expected answer this way: #cmd("{ batch = \"0\", tso =
-\"1\" }") tells it whether to expect TSO. MBT passes no argument of its own,
+it runs gets the expected answer this way: #cmd("{ batch = \"0\", tso = \"1\" }") tells it whether to expect TSO. MBT passes no argument of its own,
 so a test that does its work only when given one, such as
 #cmd("PARM='RUN'"), needs #cmd("parm = \"RUN\"") in its
 #cmd("[test.")#var("NAME")#cmd("]"). Without it the test skips itself, ends
@@ -287,8 +286,7 @@ end
     Personal Communications refuses a screen with one of them, x3270
     does not\; a test that calls #cmd("t:badattrs()") after each screen
     finds it. Empty when all are valid.],
-  [#cmd("t.testlib")], [the name of the test library #cmd("mbt test
-    --mvs") uses, for a session that calls one of the tests.],
+  [#cmd("t.testlib")], [the name of the test library #cmd("mbt test --mvs") uses, for a session that calls one of the tests.],
 )
 
 #idx("t:color")

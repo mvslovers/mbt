@@ -38,8 +38,7 @@ _CC/370 User's Guide_.
   [FMID], [The function identifier of a _SYSMOD_ of type #cmd("FUNCTION"):
     #cmd("T"), three letters for the product and three digits for the
     version, such as #cmd("TSUM140").],
-  [fixture], [A data set a test reads on MVS, loaded by #cmd("mbt test
-    --mvs") from files of the project.],
+  [fixture], [A data set a test reads on MVS, loaded by #cmd("mbt test --mvs") from files of the project.],
   [hook], [Lua code that runs before or after one of MBT's commands.],
   [launcher], [The part of #cmd("mbt") that runs the version of MBT a
     project pins, fetching it if need be.],

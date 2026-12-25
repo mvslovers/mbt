@@ -110,8 +110,7 @@ leave it out of the load TRANSMIT file and out of the SYSMOD. The default is
 a configuration error.
 
 A module with #cmd("ship = false") does not count as a module to ship. A
-project whose #cmd("[distribution]") has none left is refused: #cmd("mbt
-package") stops with return code 2 and says that the table needs at least one
+project whose #cmd("[distribution]") has none left is refused: #cmd("mbt package") stops with return code 2 and says that the table needs at least one
 module to ship. A project without #cmd("[distribution]") and with no module to
 ship gets no load TRANSMIT file.
 
@@ -148,8 +147,7 @@ The module travels as its source, not as a load module. The installation job
 assembles it with the target system's own IFOX00 and macros, so the user gets
 the source of the code that runs in supervisor state, and the system's own
 mappings of its control blocks go into it. It must therefore be a single
-#cmd(".asm") file that IFOX00 assembles with return code 0. #cmd("mbt
-build") and #cmd("mbt deploy") build it as before, for testing.
+#cmd(".asm") file that IFOX00 assembles with return code 0. #cmd("mbt build") and #cmd("mbt deploy") build it as before, for testing.
 
 Two return codes change: the #cmd("APPLY") and the #cmd("ACCEPT") end with 4,
 because the module is not yet in the library SMP links it into
