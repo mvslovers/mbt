@@ -463,7 +463,7 @@ characters of #var("NAME").
   [#cmd("target_volume")], [#cmd("\"MVSRES\"")], [the volume of the target
     libraries: the default of #cmd("TGTVOL") in the allocation job
     (@ref-smp-volumes). One to six characters, #cmd("A")-#cmd("Z"),
-    #cmd("0")-#cmd("9"), #cmd("@"), #cmd("#") and #cmd("$"); lower case is
+    #cmd("0")-#cmd("9"), #cmd("@"), #cmd("#") and #cmd("$")\; lower case is
     made upper case.],
   [#cmd("dlib_volume")], [#cmd("\"SMP000\"")], [the volume of the
     distribution libraries: the default of #cmd("DLBVOL"). The same

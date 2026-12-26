@@ -118,7 +118,7 @@ distribution):
     volumes list each library once, on that volume, and not on the other.],
   [TK5, #cmd("TGTVOL=TK5RES"), #cmd("DLBVOL=TK5DLB")], [Return code 0, the
     same check with #cmd("TK5RES") and #cmd("TK5DLB").],
-  [A volume the system does not have (MVS/CE: #cmd("TGTVOL=NOVOL1"); TK5: the
+  [A volume the system does not have (MVS/CE: #cmd("TGTVOL=NOVOL1")\; TK5: the
     defaults)], [The job does not end, and no return code comes. It is held
     while the system allocates the data sets of the step, and the console shows
     #cmd("IEF244I ... UNABLE TO ALLOCATE 1 UNIT(S)") (#cmd("2 UNIT(S)") on
@@ -590,7 +590,7 @@ card of the SYSMOD, the module's #cmd("++MOD"), and SMP receives a plain
 object deck. The #cmd("PARM") of the link-edit gives SMP the attributes of the
 module: SMP links it with them and records them for the load module
 (#cmd("LIST CDS LMOD"), #cmd("LKED ATTRIBUTES")). The source has at most 80
-columns, plain ASCII, no tabs and no line beginning with #cmd("@@"); the
+columns, plain ASCII, no tabs and no line beginning with #cmd("@@")\; the
 job's own cards are still held to column 71.
 
 *The DD cards.* #cmd("SYS1.AOST4") is a DD of the SMPAPP procedure of
