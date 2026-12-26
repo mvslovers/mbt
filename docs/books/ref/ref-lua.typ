@@ -138,8 +138,8 @@ that made them changed: the task itself, the Lua files loaded, the
     that delivered it\; under #cmd("--dry-run"), an empty list.],
   [#cmd("ctx.mvs.request{ method, path, body, content_type }")], [a request
     to mvsMF, in MBT's session unless #cmd("auth") says otherwise.
-    #cmd("method") defaults to #cmd("GET"); #cmd("path") starts with
-    #cmd("/") and lies below #cmd("/zosmf"); #cmd("content_type") defaults
+    #cmd("method") defaults to #cmd("GET")\; #cmd("path") starts with
+    #cmd("/") and lies below #cmd("/zosmf")\; #cmd("content_type") defaults
     to JSON when there is a body. Returns the HTTP status as the server sent
     it (#cmd("201"), #cmd("204"), #cmd("401") ...), the body, and the
     response headers: a table keyed by the name in lower case, several
