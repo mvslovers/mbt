@@ -331,8 +331,7 @@ A project that other projects link with describes its library in
 )
 
 #cmd("mbt build") builds the library for a project of kind
-#cmd("library"), #cmd("mbt build --all") for any project. #cmd("mbt
-package") publishes it with the project's release, as an archive of
+#cmd("library"), #cmd("mbt build --all") for any project. #cmd("mbt package") publishes it with the project's release, as an archive of
 #cmd("lib/") and #cmd("include/") that other projects fetch
 (@ug-deps). A library is an archive of object modules, not a load module:
 it never goes to MVS as it is, but into the load modules that are linked

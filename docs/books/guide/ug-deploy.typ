@@ -27,8 +27,7 @@ project deploys into a library of its own, by default
       that],
     [#var("NAME")#cmd(".DEV.LINKLIB")], [development], [#cmd("mbt deploy")],
     [#var("HLQ")#cmd(".")#var("NAME")#cmd(".")#var("VRM")#cmd(".TESTLIB")],
-      [tests], [#cmd("mbt test --mvs") (@ug-test-mvs)\; #cmd("[deploy]
-      test_target") names another],
+      [tests], [#cmd("mbt test --mvs") (@ug-test-mvs)\; #cmd("[deploy] test_target") names another],
   )
 ] <ug-deploy-libs>
 

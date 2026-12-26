@@ -365,8 +365,7 @@ the table is removed again.
   [Step], [Action],
   [#cmd("DELOLD")], [IDCAMS: deletes the staging library and every text
     library\; #cmd("SET MAXCC=0").],
-  [#cmd("RECV")#var("n")], [IKJEFT01: #cmd("RECEIVE INDSN(...)
-    DATASET(...)") for each TRANSMIT file. The names to edit are marked
+  [#cmd("RECV")#var("n")], [IKJEFT01: #cmd("RECEIVE INDSN(...) DATASET(...)") for each TRANSMIT file. The names to edit are marked
     #cmd("CHANGE.ME"). Each #cmd("RECEIVE") also carries a commented
     #cmd("VOLUME('CHANGE.ME')") line: harmless as shipped (TK5), to be
     uncommented and given a volume where #cmd("RECEIVE") needs one (usually
@@ -607,12 +606,9 @@ between the systems, and #cmd("mbt package") asks for #cmd("procedure").
 *Return codes.* The #cmd("APPLY") link-edits the module with an
 #cmd("INCLUDE") of the module from the system library, where it is not: new,
 or taken out by the #cmd("DELETE") of the level before. The link edit ends
-with 8 on #cmd("IEW0342"), SMP reports #cmd("HMA2391") #cmd("LINK
-SUCCESSFUL") with #cmd("RETURN CODE=08"), and the #cmd("APPLY") ends with 4.
-The #cmd("ACCEPT") ends with 4 for the same reason, with #cmd("HMA2471 BLDL
-FAILED IN LIBRARY AOST4") before #cmd("HMA2390 LINK SUCCESSFUL"). Both are
-the normal end, and the #cmd("CLEANUP") steps run at 4. The #cmd("APPLY
-CHECK") ends with 0.
+with 8 on #cmd("IEW0342"), SMP reports #cmd("HMA2391") #cmd("LINK SUCCESSFUL") with #cmd("RETURN CODE=08"), and the #cmd("APPLY") ends with 4.
+The #cmd("ACCEPT") ends with 4 for the same reason, with #cmd("HMA2471 BLDL FAILED IN LIBRARY AOST4") before #cmd("HMA2390 LINK SUCCESSFUL"). Both are
+the normal end, and the #cmd("CLEANUP") steps run at 4. The #cmd("APPLY CHECK") ends with 0.
 
 *The upgrade.* A #cmd("DELETE") takes the module of the level before out of
 the library its LMOD entry names. Measured on TK5, with the module shipped
@@ -624,8 +620,7 @@ from the product's distribution library and linked it into
 #cmd("APPLY") deletes it from #cmd("LPALIB") and links it again, the
 #cmd("ACCEPT") does the same in #cmd("AOST4"). Both zones then record the new
 level as the module's #cmd("FMID") and #cmd("RMID") with
-#cmd("DISTLIB=AOST4"), and the load module with #cmd("SYSTEM LIBRARY =
-LPALIB").
+#cmd("DISTLIB=AOST4"), and the load module with #cmd("SYSTEM LIBRARY = LPALIB").
 
 #idx("REFR")
 #idx("refreshable")
@@ -718,8 +713,7 @@ which #cmd("xmit370") converts through CP037\; any other
 file is read as Latin-1, as #cmd("xmit370") reads it. Nothing is
 renumbered, cut or stripped.
 
-*Return codes.* With a library of #cmd("SRC") elements the #cmd("APPLY
-CHECK") and the #cmd("APPLY") end at return code 4 (#cmd("HMA4441"), twice
+*Return codes.* With a library of #cmd("SRC") elements the #cmd("APPLY CHECK") and the #cmd("APPLY") end at return code 4 (#cmd("HMA4441"), twice
 per element: SMP has no assembly step for the source and says so), so the
 job allows 4 there and goes on. The guard of the accept job lists the SYSMOD
 and ends at 0, so the accept job ends at 0 as well.

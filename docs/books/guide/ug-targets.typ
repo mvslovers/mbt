@@ -180,8 +180,7 @@ mbt target console lab -- D T
 
 The command goes through mvsMF, and, when mvsMF certainly did not take
 it, because there was no connection or it answered with an HTTP error,
-through the Hercules web interface. #cmd("[target.")#var("name")#cmd(".console]
-order") changes the order. A command whose delivery is uncertain, because
+through the Hercules web interface. #cmd("[target.")#var("name")#cmd(".console] order") changes the order. A command whose delivery is uncertain, because
 it was sent and no answer came, is not sent a second time: it may have run.
 A reply from MVS that rejects the command is an answer too, and is not
 sent elsewhere.
