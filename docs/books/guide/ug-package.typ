@@ -220,6 +220,11 @@ the list before the allocation job runs:
   library on, #cmd("TGTVOL"). MVS 3.8j reads the list at IPL, so the entry
   counts after the next IPL.
 
+#idx("backup before an upgrade")
+*Before an installation job that replaces a release*, take a copy of the
+libraries of the product and of the SMP data sets, together. SMP cannot take
+such an installation out again (@ug-package-restore).
+
 *The installation job*, #var("name")#cmd("-")#var("version")#cmd("-inst.jcl"),
 installs the product. The SMP steps run in order, and each is skipped when the
 step it depends on failed:
@@ -251,9 +256,11 @@ libraries, and the level is never accepted.
 
 *The accept job*, #var("name")#cmd("-")#var("version")#cmd("-accept.jcl"),
 is the decision to keep the level. Until it has run, a #cmd("RESTORE") can
-take the function out of the system again. Its #cmd("ACCEPT") copies the
-modules into the distribution library, the level a later #cmd("RESTORE")
-returns to, and cannot be undone. Submit it after an installation job whose
+take the function out of the system again, but only after a first
+installation: an installation that replaced an earlier release cannot be
+restored (@ug-package-restore). The #cmd("ACCEPT") of the job copies the
+modules into the distribution library and cannot be undone. Submit it after
+an installation job whose
 #cmd("APPLY CHECK") and #cmd("APPLY") ended with return code 0, or with 4 for
 #cmd("HMA2461") (the upgrade of a predecessor) or #cmd("HMA4441") (a library of
 #cmd("SRC") elements) alone, not after 8 or 12. Its first step,
@@ -275,8 +282,9 @@ job can be submitted again. It needs no editing.
 The #cmd("GUARD") tests for the entry of the SYSMOD in the target zone, not
 for its status text. A #cmd("RESTORE") that failed, for lack of the DD cards of
 the #cmd("APPLY"), leaves the entry and the status #cmd("REC APP RES ERR"),
-and the #cmd("GUARD") lets the job go on. Read the #cmd("RESTORE") output
-before you submit the accept job.
+and the #cmd("GUARD") lets the job go on. The same holds for a
+#cmd("RESTORE") that SMP refused after an upgrade (@ug-package-restore). Read
+the #cmd("RESTORE") output before you submit the accept job.
 
 Someone who never accepts keeps the staging libraries. The closing comment of
 the installation job has the #cmd("DELETE") statements for them, to run with
@@ -443,6 +451,10 @@ message #cmd("HMA2461") that the deleted SYSMOD has no backup: that is
 expected, and the job goes on. The #cmd("ACCEPT") of the accept job does the
 same in the distribution library.
 
+*SMP cannot take an upgrade out again*: it refuses the #cmd("RESTORE")
+(@ug-package-restore). Before you submit the installation job, take a copy of
+the libraries of the product and of the SMP data sets, together.
+
 The predecessor's identifier stays in the SMP inventory as a deleted
 SYSMOD: #cmd("LIST") shows it with #cmd("DELBY") naming the release that
 replaced it. It remains spent.
@@ -545,6 +557,50 @@ job ends with return code 4 and #cmd("--- ") #var("id") #cmd(" REQ BYPASSED")
 for each prerequisite: that is expected, and the header of the job says so
 (_MBT Reference_, "A Prerequisite That Cannot Be Accepted").
 
+== Taking an Installation Out <ug-package-restore>
+
+#idx("SMP", "RESTORE")#idx("RESTORE")
+Whether #cmd("RESTORE") can take an installation out again depends on what
+the #cmd("APPLY") of the installation job did.
+
+*After a first installation*, one that replaced no earlier level, a
+#cmd("RESTORE") works as long as the accept job has not run. It is an SMP step
+with the DD cards of the #cmd("APPLY") step, which you copy from the
+installation job. For #cmd("sums"):
+
+#fig(caption: [A job that restores sums after its first installation])[
+  #code(read("../ex/ug-package/restore-job.txt"))
+] <ug-package-restore-job>
+
+#fig(caption: [The restore after a first installation])[
+  #screen(raw(read("../ex/ug-package/restore-first.txt")))
+] <ug-package-restore-first>
+
+SMP deletes the modules from the target library. It removes the received
+SYSMOD as well, so there is nothing to #cmd("REJECT"), and the installation
+job can be submitted again.
+
+#idx("HMA2452")#idx("HMA3703")#idx("RESTORE", "after an upgrade")
+*After an upgrade there is no #cmd("RESTORE").* If the #cmd("APPLY") replaced
+an earlier release, one that #cmd("delete") names, SMP refuses the statement,
+whether that release was accepted or not. The step ends with condition
+code 12. Here #cmd("sums") 1.1.0-dev, identifier #cmd("TTST110"), had
+replaced #cmd("TTST100"):
+
+#fig(caption: [The restore refused after an upgrade])[
+  #screen(raw(read("../ex/ug-package/restore-refused.txt")))
+] <ug-package-restore-refused>
+
+The refused #cmd("RESTORE") changes nothing. The new level stays applied
+(#cmd("REC APP") in #cmd("LIST CDS")), its modules stay in the target library,
+and the accept job can be submitted as before.
+
+So the way back to the old release is the copy of the libraries and the SMP
+data sets that was taken before the installation job. Putting such a copy back
+has not been tried. MBT 3.2.0 and earlier write installation and accept jobs
+that do not name this limit, so say it in the installation guide of your
+product.
+
 == Checking an Installation <ug-package-check>
 
 #idx("SMP", "checking")
@@ -619,5 +675,8 @@ step names every SMP step before it, so the #cmd("APPLYCHK") and the
 The SYSMOD has to be taken out before the job is submitted again. A SYSMOD
 that is only received is taken out with an SMP step that has the DD cards of
 the #cmd("APPLY") and the statement #cmd("REJECT S(")#var("fmid")#cmd(") .")\;
-one that is applied and not accepted, with #cmd("RESTORE S(")#var("fmid")#cmd(") .")
-in the same way. The job then runs through as on the first day.
+one that is applied and not accepted after a first installation, with
+#cmd("RESTORE S(")#var("fmid")#cmd(") .") in the same way. The job then runs
+through as on the first day. An installation that replaced an earlier release
+cannot be restored, and the new level stays installed
+(@ug-package-restore).
