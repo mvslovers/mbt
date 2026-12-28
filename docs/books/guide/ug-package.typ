@@ -220,6 +220,11 @@ the list before the allocation job runs:
   library on, #cmd("TGTVOL"). MVS 3.8j reads the list at IPL, so the entry
   counts after the next IPL.
 
+#idx("backup before an upgrade")
+*Before an installation job that replaces a release*, take a copy of the
+libraries of the product and of the SMP data sets, together. SMP cannot take
+such an installation out again (@ug-package-restore).
+
 *The installation job*, #var("name")#cmd("-")#var("version")#cmd("-inst.jcl"),
 installs the product. The SMP steps run in order, and each is skipped when the
 step it depends on failed:
@@ -242,11 +247,6 @@ step it depends on failed:
       the elements of an element library into theirs.],
   )
 ] <ug-package-steps>
-
-#idx("backup before an upgrade")
-*Before an installation job that replaces a release*, take a copy of the
-libraries of the product and of the SMP data sets, together. SMP cannot take
-such an installation out again (@ug-package-restore).
 
 The job ends there, with return code 0 on a clean run. It leaves the staging
 libraries in place, and its closing comment says how to go on. With
@@ -450,6 +450,10 @@ as their owner. The #cmd("APPLY") then ends with return code 4, with the
 message #cmd("HMA2461") that the deleted SYSMOD has no backup: that is
 expected, and the job goes on. The #cmd("ACCEPT") of the accept job does the
 same in the distribution library.
+
+*SMP cannot take an upgrade out again*: it refuses the #cmd("RESTORE")
+(@ug-package-restore). Before you submit the installation job, take a copy of
+the libraries of the product and of the SMP data sets, together.
 
 The predecessor's identifier stays in the SMP inventory as a deleted
 SYSMOD: #cmd("LIST") shows it with #cmd("DELBY") naming the release that
