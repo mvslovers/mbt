@@ -248,6 +248,7 @@ def build(project_file: str, distdir: str, builddir: str) -> int:
             "INSTALL_JOB": inst_job,
             "STAGING": "library",
             "BYPASS_NOTE": D.bypass_note(dist),
+            "RESTORE_TEXT": D.accept_restore_text(dist),
             "GUARD_STEP": D.render_guard_step(dist),
             "ACCEPT_STEP": D.render_accept_step(dist),
             "CLEANUP_STEP": D.render_cleanup_step(dist, "ACCEPT.HMASMP"),
@@ -290,6 +291,8 @@ def build(project_file: str, distdir: str, builddir: str) -> int:
         "ACCEPT_SUMMARY": accept_summary,
         "ACCEPT_STEP": accept_step,
         "CLEANUP_STEP": cleanup_step,
+        "NO_RESTORE_NOTE": D.no_restore_note(dist),
+        "RERUN_NOTE": D.rerun_note(dist),
     })
 
     # The jobs are uploaded to an FB/80 dataset and submitted, so they are held

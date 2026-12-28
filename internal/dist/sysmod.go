@@ -436,7 +436,8 @@ func renderAcceptJob(d *Distribution, jobcard, name, ver, instJob string) (strin
 	return render("smpaccept.jcl.tpl", map[string]string{
 		"JOBCARD": jobcard, "PRODUCT": name, "VERSION": ver, "FMID": d.SMP.FMID,
 		"INSTALL_JOB": instJob, "STAGING": what, "BYPASS_NOTE": bypassNote(d) + systemAcceptNote(d),
-		"GUARD_STEP": renderGuardStep(d), "ACCEPT_STEP": renderAcceptStep(d), "CLEANUP_STEP": cleanup,
+		"RESTORE_TEXT": acceptRestoreText(d),
+		"GUARD_STEP":   renderGuardStep(d), "ACCEPT_STEP": renderAcceptStep(d), "CLEANUP_STEP": cleanup,
 	})
 }
 
@@ -456,6 +457,60 @@ func stagingDeletes(d *Distribution) []string {
 	return dels
 }
 
+// SMP refuses to RESTORE a function whose APPLY deleted another SYSMOD (RC 12,
+// HMA2452), before the ACCEPT as well (mbt#397). Only a package with a delete
+// list can do that, and only on a system that had one of the named levels, so
+// the texts below are conditions; without delete they stay as they were.
+
+// noRestoreNote: the warning in the header of the install job, before the
+// APPLY; empty without delete. It follows a "//*" card, hence the leading
+// newline.
+func noRestoreNote(d *Distribution) string {
+	if len(d.SMP.Delete) == 0 {
+		return ""
+	}
+	note := "\n//*\n" +
+		"//* NO RESTORE AFTER AN UPGRADE -- READ BEFORE YOU SUBMIT\n" +
+		"//*   If this install replaces an earlier release, SMP refuses a\n"
+	if !d.SMP.AcceptFMID {
+		return note +
+			"//*   RESTORE of this one: RC 12 with HMA2452. Before you submit this\n" +
+			"//*   job, take a copy of the libraries of the product and of the SMP\n" +
+			"//*   data sets, together.\n" +
+			"//*   After a first install a RESTORE works."
+	}
+	return note +
+		"//*   RESTORE of this one: RC 12 with HMA2452, even before the\n" +
+		"//*   ACCEPT. Before you submit this job, take a copy of the\n" +
+		"//*   libraries of the product and of the SMP data sets, together.\n" +
+		"//*   After a first install a RESTORE works until the ACCEPT."
+}
+
+// rerunNote: the limit of the RESTORE named under SUBMITTED AGAIN.
+func rerunNote(d *Distribution) string {
+	if len(d.SMP.Delete) == 0 {
+		return ""
+	}
+	return " SMP refuses that RESTORE (RC 12,\n" +
+		"//*   HMA2452) if this install replaced an earlier release."
+}
+
+// acceptRestoreText: what the header of the accept job says about the RESTORE
+// that the ACCEPT gives up.
+func acceptRestoreText(d *Distribution) string {
+	if len(d.SMP.Delete) == 0 {
+		return "//*   Until the ACCEPT a RESTORE can still take the function out\n" +
+			"//*   again. ACCEPT is the point without a way back, so the decision\n" +
+			"//*   is yours and the install job does not make it for you."
+	}
+	return "//*   After a first install a RESTORE can still take the function\n" +
+		"//*   out again until the ACCEPT. If this install replaced an\n" +
+		"//*   earlier release, SMP refuses that RESTORE with RC 12 and\n" +
+		"//*   HMA2452, even before the ACCEPT. The ACCEPT cannot be undone,\n" +
+		"//*   so the decision is yours and the install job does not make it\n" +
+		"//*   for you."
+}
+
 // renderInstallEnd: the end of the install job when the ACCEPT is a job of
 // its own. It says what to do next and how to remove the staging libraries
 // for someone who never accepts.
@@ -464,19 +519,40 @@ func renderInstallEnd(d *Distribution, acceptJob string) string {
 	if w == "libraries" {
 		stay = "stay"
 	}
-	lines := []string{
-		"//*",
-		"//* ---- WHAT NEXT ----------------------------------------------------",
+	applied := []string{
 		"//* The function is APPLIED, not accepted: a RESTORE can still take it",
 		"//* out again. Try the product. When you want to keep this level,",
-		"//* submit",
-		"//*     " + acceptJob,
-		"//* ACCEPT is the point without a way back, so the decision is yours.",
-		"//* That job scratches the staging " + w + ", which " + stay + " until then.",
-		"//*",
+	}
+	final := "//* ACCEPT is the point without a way back, so the decision is yours."
+	never := []string{
 		"//* If you RESTORE it, or never ACCEPT it, scratch the staging",
 		"//* " + w + " yourself, with IDCAMS:",
 	}
+	if len(d.SMP.Delete) > 0 {
+		applied = []string{
+			"//* The function is APPLIED, not accepted. After a first install a",
+			"//* RESTORE can still take it out again. If this install replaced an",
+			"//* earlier release, SMP refuses the RESTORE: RC 12 with HMA2452.",
+			"//* Try the product. When you want to keep this level,",
+		}
+		final = "//* The ACCEPT cannot be undone, so the decision is yours."
+		never = []string{
+			"//* If you RESTORE it (a first install only), or never ACCEPT it,",
+			"//* scratch the staging " + w + " yourself, with IDCAMS:",
+		}
+	}
+	lines := []string{
+		"//*",
+		"//* ---- WHAT NEXT ----------------------------------------------------",
+	}
+	lines = append(lines, applied...)
+	lines = append(lines,
+		"//* submit",
+		"//*     "+acceptJob,
+		final,
+		"//* That job scratches the staging "+w+", which "+stay+" until then.",
+		"//*")
+	lines = append(lines, never...)
 	for _, dl := range stagingDeletes(d) {
 		lines = append(lines, "//*     "+dl)
 	}

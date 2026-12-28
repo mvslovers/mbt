@@ -909,22 +909,101 @@ def staging_deletes(dist: Distribution) -> list[str]:
     return [f"DELETE {dist.smp.lklib} NONVSAM SCRATCH PURGE"]
 
 
+# SMP refuses to RESTORE a function whose APPLY deleted another SYSMOD (RC 12,
+# HMA2452), before the ACCEPT as well (mbt#397).  Only a package with a delete
+# list can do that, and only on a system that had one of the named levels, so
+# the texts below are conditions; without delete they stay as they were.
+
+
+def no_restore_note(dist: Distribution) -> str:
+    """The warning in the header of the install job, before the APPLY; empty
+    without delete.  It follows a "//*" card, hence the leading newline."""
+    if not dist.smp.delete:
+        return ""
+    note = (
+        "\n//*\n"
+        "//* NO RESTORE AFTER AN UPGRADE -- READ BEFORE YOU SUBMIT\n"
+        "//*   If this install replaces an earlier release, SMP refuses a\n"
+    )
+    if not dist.smp.accept_fmid:
+        return note + (
+            "//*   RESTORE of this one: RC 12 with HMA2452. Before you submit this\n"
+            "//*   job, take a copy of the libraries of the product and of the SMP\n"
+            "//*   data sets, together.\n"
+            "//*   After a first install a RESTORE works."
+        )
+    return note + (
+        "//*   RESTORE of this one: RC 12 with HMA2452, even before the\n"
+        "//*   ACCEPT. Before you submit this job, take a copy of the\n"
+        "//*   libraries of the product and of the SMP data sets, together.\n"
+        "//*   After a first install a RESTORE works until the ACCEPT."
+    )
+
+
+def rerun_note(dist: Distribution) -> str:
+    """The limit of the RESTORE named under SUBMITTED AGAIN."""
+    if not dist.smp.delete:
+        return ""
+    return (
+        " SMP refuses that RESTORE (RC 12,\n"
+        "//*   HMA2452) if this install replaced an earlier release."
+    )
+
+
+def accept_restore_text(dist: Distribution) -> str:
+    """What the header of the accept job says about the RESTORE that the
+    ACCEPT gives up."""
+    if not dist.smp.delete:
+        return (
+            "//*   Until the ACCEPT a RESTORE can still take the function out\n"
+            "//*   again. ACCEPT is the point without a way back, so the decision\n"
+            "//*   is yours and the install job does not make it for you."
+        )
+    return (
+        "//*   After a first install a RESTORE can still take the function\n"
+        "//*   out again until the ACCEPT. If this install replaced an\n"
+        "//*   earlier release, SMP refuses that RESTORE with RC 12 and\n"
+        "//*   HMA2452, even before the ACCEPT. The ACCEPT cannot be undone,\n"
+        "//*   so the decision is yours and the install job does not make it\n"
+        "//*   for you."
+    )
+
+
 def render_install_end(dist: Distribution, accept_job: str) -> str:
     """The end of the install job when the ACCEPT is a job of its own: what
     to do next, and how to remove the staging library for someone who never
     accepts."""
+    applied = [
+        "//* The function is APPLIED, not accepted: a RESTORE can still take it",
+        "//* out again. Try the product. When you want to keep this level,",
+    ]
+    final = "//* ACCEPT is the point without a way back, so the decision is yours."
+    never = [
+        "//* If you RESTORE it, or never ACCEPT it, scratch the staging",
+        "//* library yourself, with IDCAMS:",
+    ]
+    if dist.smp.delete:
+        applied = [
+            "//* The function is APPLIED, not accepted. After a first install a",
+            "//* RESTORE can still take it out again. If this install replaced an",
+            "//* earlier release, SMP refuses the RESTORE: RC 12 with HMA2452.",
+            "//* Try the product. When you want to keep this level,",
+        ]
+        final = "//* The ACCEPT cannot be undone, so the decision is yours."
+        never = [
+            "//* If you RESTORE it (a first install only), or never ACCEPT it,",
+            "//* scratch the staging library yourself, with IDCAMS:",
+        ]
     lines = [
         "//*",
         "//* ---- WHAT NEXT ----------------------------------------------------",
-        "//* The function is APPLIED, not accepted: a RESTORE can still take it",
-        "//* out again. Try the product. When you want to keep this level,",
+        *applied,
         "//* submit",
         f"//*     {accept_job}",
-        "//* ACCEPT is the point without a way back, so the decision is yours.",
+        final,
         "//* That job scratches the staging library, which stays until then.",
         "//*",
-        "//* If you RESTORE it, or never ACCEPT it, scratch the staging",
-        "//* library yourself, with IDCAMS:",
+        *never,
     ]
     lines += [f"//*     {d}" for d in staging_deletes(dist)]
     return "\n".join(lines)

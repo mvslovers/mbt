@@ -12,7 +12,7 @@ $JOBCARD
 //*   4. MVS/CE may need a volume on each RECEIVE: take the
 //*      comment marks off the VOLUME line there and name the volume
 //*      (PUB000 on a stock MVS/CE). On TK5 leave those lines alone.
-//*      ------ steps 3 and 4 are the only edits the job needs ------
+//*      ------ steps 3 and 4 are the only edits the job needs ------$NO_RESTORE_NOTE
 //*
 //* WHAT THIS JOB DOES
 $RECEIVE_SUMMARY
@@ -30,7 +30,7 @@ $SMP_SCOPE
 //*   that is already received ends the RECV with RC 08 (HMA3862): no
 //*   APPLYCHK, no APPLY, and the job ends RC 08. Take the SYSMOD out
 //*   first (REJECT if it is only received, RESTORE if it is applied),
-//*   then submit the job again.
+//*   then submit the job again.$RERUN_NOTE
 //*
 //* The SYSMOD travels inline in this job -- it is plain text, so
 //* there is no third file to upload and no dataset to allocate for
