@@ -415,7 +415,8 @@ With #cmd("accept_fmid") (the default) the job has no #cmd("ACCEPT") and no
 says what to do next. The staging libraries stay, because SMP reads the
 elements from them again at the #cmd("ACCEPT"). The comment also holds the
 #cmd("DELETE") statements of the staging libraries, as comment cards, for a
-site that takes the function out with a #cmd("RESTORE") or never accepts it.
+site that restores a first installation (@ref-smp-restore) or never accepts
+the function.
 
 *Return codes.* A clean run ends with return code 0, also with
 #cmd("prereq"). The #cmd("APPLY CHECK") and the #cmd("APPLY") stay strict
@@ -429,11 +430,10 @@ module in a system library as well (@ref-smp-system).
 
 #idx("SMP", "ACCEPT")
 #idx("accept job")
-The #cmd("ACCEPT") is the point after which a #cmd("RESTORE") cannot take the
-function out again, so it is not a step of the installation job but a job of
-its own, which the user submits after trying the product. The job needs no
-editing: the staging libraries have fixed names, the same as in the
-installation job.
+The #cmd("ACCEPT") cannot be undone, so it is not a step of the installation
+job but a job of its own, which the user submits after trying the product. The
+job needs no editing: the staging libraries have fixed names, the same as in
+the installation job.
 
 #table(columns: (1.1in, 1fr),
   [Step], [Action],
@@ -464,19 +464,42 @@ the #cmd("CLEANUP") name the #cmd("GUARD") themselves.
 The guard tests for the entry, not for the status text. A #cmd("RESTORE") that
 fails for lack of the DD cards of the #cmd("APPLY") leaves the entry, with the
 status #cmd("REC APP RES ERR"), and #cmd("LIST CDS") still ends with 0: the
-job goes on. After a #cmd("RESTORE") that ended with return code 0 the entry is
-gone and the job stops at the guard.
+job goes on. It goes on as well after a #cmd("RESTORE") that SMP refused
+(@ref-smp-restore). After a #cmd("RESTORE") that ended with return code 0 the
+entry is gone and the job stops at the guard.
 
 A clean run ends with return code 0, or with 4 when #cmd("prereq") is set. A
 failed #cmd("ACCEPT") (return code 8 or above, for example a staging library that
 was deleted) leaves the staging libraries alone, and the job can be
-submitted again once the cause is fixed. Until the #cmd("ACCEPT") ran, a
-#cmd("RESTORE") takes the function out again. A #cmd("RESTORE") run with the
-same DD cards as the #cmd("APPLY") ends with return code 0.
+submitted again once the cause is fixed.
 
 With #cmd("accept_fmid = false") there is no accept job: the level is never
 accepted, and the #cmd("CLEANUP") step stays in the installation job, behind
 the #cmd("APPLY").
+
+== RESTORE <ref-smp-restore>
+
+#idx("SMP", "RESTORE")#idx("RESTORE")#idx("HMA2452")#idx("HMA3703")
+Before the #cmd("ACCEPT"), what #cmd("RESTORE S(")#var("fmid")#cmd(")") does
+depends on whether the #cmd("APPLY") deleted a level named in
+#cmd("delete"). The statement runs with the DD cards of the #cmd("APPLY").
+
+#table(columns: (1.5in, 1fr),
+  [The #cmd("APPLY")], [#cmd("RESTORE")],
+  [deleted no SYSMOD: a first installation], [ends with return code 0. The
+    modules are deleted from the target library, and the received SYSMOD is
+    removed as well.],
+  [replaced an earlier level, accepted or not], [is refused: return code 12
+    with #cmd("HMA2452") (the SYSMOD selected for restore deletes SYSMODs)
+    and #cmd("HMA3703"). Nothing changes, the function stays
+    #cmd("REC APP").],
+)
+
+After an upgrade the way back is a copy of the product's libraries and of the
+SMP data sets, taken together before the installation job. Putting such a copy
+back has not been tried. Both cases were measured on a scratch MVS/CE system
+with load modules\; a #cmd("RESTORE") of an element library or of a module in
+a system library was not measured.
 
 == A Prerequisite That Cannot Be Accepted <ref-smp-prereq>
 
