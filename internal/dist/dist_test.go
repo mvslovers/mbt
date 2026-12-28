@@ -41,6 +41,13 @@ func TestMatchesV2(t *testing.T) {
 			"mcs": mcs, "apply": renderApplyDDs(d), "alloc": renderAllocDDs(d),
 			"recv":    renderReceiveSteps(receivePlan(d, g.Files)),
 			"cleanup": cleanup, "jobname": jobName("brexx370", "ALC"), "jobcard": jc,
+			"install_end":     renderInstallEnd(d, "prod-1.2.0-accept.jcl"),
+			"no_restore_note": noRestoreNote(d),
+			"rerun_note":      rerunNote(d),
+			"accept_restore":  acceptRestoreText(d),
+		}
+		if len(g.Out) != len(got) {
+			t.Errorf("%s: %d golden texts, %d compared", name, len(g.Out), len(got))
 		}
 		for k, want := range g.Out {
 			if got[k] != want {
