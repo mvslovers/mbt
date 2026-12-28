@@ -9,11 +9,14 @@ the module is in the wrong library, or truncated, or never copied at all.
 
 import itertools
 import sys
+import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
+import mbtdist
 from mbt import distribution as D
 
 
@@ -371,6 +374,80 @@ class ReceiveTest(unittest.TestCase):
 
     def test_fits_on_a_card(self):
         D.check_card_text(self.jcl, "receive steps")
+
+
+def _jobs(**smp):
+    """The install and accept job (None when there is none) of a package
+    built by mbtdist; no library, so no xmit370."""
+    text = "\n".join(f"{k} = {v}" for k, v in {
+        "fmid": '"TABC100"', "system": '"Z038"', "lklib": '"ABC.LKLIB"',
+        "target": '"ABC.LINKLIB"', "distlib": '"ABC.AABCLOD"', **smp}.items())
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "project.toml").write_text(
+            '[project]\nname = "abc"\nversion = "1.0.0"\n'
+            f'[[module]]\nname = "ABCMOD"\n[distribution.smp]\n{text}\n')
+        (root / "dist").mkdir()
+        (root / "dist" / "abc-1.0.0-load.xmit").write_bytes(b"x")
+        mbtdist.build(str(root / "project.toml"), str(root / "dist"),
+                      str(root / "build"))
+        with zipfile.ZipFile(root / "dist" / "abc-1.0.0-dist.zip") as z:
+            jobs = {n.rsplit("-", 1)[1]: z.read(n).decode()
+                    for n in z.namelist() if n.endswith(".jcl")}
+    return jobs["inst.jcl"], jobs.get("accept.jcl")
+
+
+def _prose(jcl):
+    """The comment cards as one line of single blanks."""
+    return " ".join(w for line in jcl.split("\n") if line.startswith("//*")
+                    for w in line[3:].split())
+
+
+class RestoreTextTest(unittest.TestCase):
+    """With a delete list the APPLY may delete an earlier level, and SMP then
+    refuses the RESTORE of this one (mbt#397)."""
+
+    def test_with_delete_the_install_job_says_so_before_the_apply(self):
+        inst, acc = _jobs(delete='["TABC090"]')
+        head = _prose(inst.split("\n//APPLY   ")[0])
+        for want in (
+                "NO RESTORE AFTER AN UPGRADE -- READ BEFORE YOU SUBMIT",
+                "If this install replaces an earlier release, SMP refuses a "
+                "RESTORE of this one: RC 12 with HMA2452, even before the "
+                "ACCEPT.",
+                "take a copy of the libraries of the product and of the SMP "
+                "data sets, together.",
+                "After a first install a RESTORE works until the ACCEPT.",
+                "SMP refuses that RESTORE (RC 12, HMA2452) if this install "
+                "replaced an earlier release."):
+            self.assertIn(want, head)
+        self.assertIn("If you RESTORE it (a first install only), or never "
+                      "ACCEPT it,", _prose(inst))
+        self.assertIn("SMP refuses that RESTORE with RC 12 and HMA2452, even "
+                      "before the ACCEPT.", _prose(acc))
+        both = _prose(inst) + " " + _prose(acc)
+        for unlimited in ("not accepted: a RESTORE can still take it",
+                          "Until the ACCEPT a RESTORE", "without a way back"):
+            self.assertNotIn(unlimited, both)
+
+    def test_without_delete_the_texts_stay(self):
+        inst, acc = _jobs()
+        self.assertIn("a RESTORE can still take it out again.", _prose(inst))
+        self.assertIn("If you RESTORE it, or never ACCEPT it,", _prose(inst))
+        self.assertIn("//*   then submit the job again.\n//*\n", inst)
+        self.assertIn("Until the ACCEPT a RESTORE can still take the function "
+                      "out again.", _prose(acc))
+        self.assertNotIn("HMA2452", inst + acc)
+
+    def test_with_delete_and_without_an_accept(self):
+        inst, acc = _jobs(delete='["TABC090"]', accept_fmid="false")
+        self.assertIsNone(acc)
+        head = _prose(inst.split("\n//APPLY   ")[0])
+        self.assertIn("READ BEFORE YOU SUBMIT", head)
+        note = head.split("READ BEFORE YOU SUBMIT")[1].split("WHAT THIS JOB DOES")[0]
+        self.assertIn("RC 12 with HMA2452.", note)
+        self.assertIn("After a first install a RESTORE works.", note)
+        self.assertNotIn("ACCEPT", note)
 
 
 class AcceptJobTest(unittest.TestCase):
