@@ -284,9 +284,10 @@ job can be submitted again. It needs no editing.
 The #cmd("GUARD") tests for the entry of the SYSMOD in the target zone, not
 for its status text. A #cmd("RESTORE") that failed, for lack of the DD cards of
 the #cmd("APPLY"), leaves the entry and the status #cmd("REC APP RES ERR"),
-and the #cmd("GUARD") lets the job go on. The same holds for a
-#cmd("RESTORE") that SMP refused after an upgrade (@ug-package-restore). Read
-the #cmd("RESTORE") output before you submit the accept job.
+and the #cmd("GUARD") lets the job go on. It lets the job go on as well after
+a #cmd("RESTORE") that SMP refused after an upgrade. The status is then still
+#cmd("REC APP") (@ug-package-restore). Read the #cmd("RESTORE") output before
+you submit the accept job.
 
 Someone who never accepts keeps the staging libraries. The closing comment of
 the installation job has the #cmd("DELETE") statements for them, to run with
