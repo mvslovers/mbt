@@ -565,8 +565,15 @@ that requires #cmd("TXYZ100") and replaces #cmd("TABC110"):
 ```
 
 #cmd("REQ") and #cmd("DELETE") appear only when #cmd("prereq") and
-#cmd("delete") are not empty, the identifiers separated by commas. The
-first comment card names the product and the version. #cmd("LKLIB"),
+#cmd("delete") are not empty, the identifiers separated by commas. A
+#cmd("++VER") that would reach beyond column 71 continues on further cards:
+
+```
+++VER(Z038) DELETE(TABC116,TABC115,TABC114,TABC113,TABC112,TABC111,
+                   TABC110)
+```
+
+The first comment card names the product and the version. #cmd("LKLIB"),
 #cmd("DISTLIB"), #cmd("INDD") and #cmd("OUTDD") are the DD names of the data
 sets (@ref-smp-ddnames). The modules follow in name order. A
 #cmd("TALIAS") card that would reach beyond column 71 is an error.
