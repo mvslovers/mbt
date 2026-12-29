@@ -550,11 +550,15 @@ def _copy_step(step: str, distlib_dd: str, distlib_dsn: str,
 
 def _select_member_cards(members: list[str]) -> list[str]:
     """SELECT MEMBER=(...), wrapped so no card passes column 71."""
-    head = "  SELECT MEMBER=("
+    return _wrap_names("  SELECT MEMBER=(", members)
+
+
+def _wrap_names(head: str, names: list[str]) -> list[str]:
+    """names as head + "a,b,c)", continued on further cards below column 71."""
     lines: list[str] = []
     cur = head
-    for i, m in enumerate(members):
-        piece = m + ("," if i < len(members) - 1 else ")")
+    for i, m in enumerate(names):
+        piece = m + ("," if i < len(names) - 1 else ")")
         # +1 keeps a column of slack under the limit
         if len(cur) + len(piece) > MAX_CARD_COL - 1:
             lines.append(cur)
@@ -596,6 +600,30 @@ def _mod_statement(mod: str, lklib_dd: str, distlib_dd: str,
     return [head, talias]
 
 
+def _ver_statement(smp) -> list[str]:
+    """The ++VER without its closing period, which follows the comment cards.
+
+    It is one card as long as it fits.  An operand that would run past column
+    71 continues on further cards, and DELETE starts a card of its own when it
+    does not fit behind the REQ (mbt#403).
+    """
+    lines = [f"++VER({smp.system})"]
+    first = True
+    for name, ids in (("REQ", smp.prereq), ("DELETE", smp.delete)):
+        if not ids:
+            continue
+        head = f"{lines[-1]} {name}("
+        card = f"{head}{','.join(ids)})"
+        if len(card) <= MAX_CARD_COL:
+            lines[-1] = card
+        elif first:
+            lines = _wrap_names(head, list(ids))
+        else:
+            lines += _wrap_names(f"      {name}(", list(ids))
+        first = False
+    return lines
+
+
 def assemble_mcs(dist: Distribution,
                  modules: list[str],
                  product: str,
@@ -620,12 +648,7 @@ def assemble_mcs(dist: Distribution,
     smp = dist.smp
     out: list[str] = [f"++FUNCTION({smp.fmid}) ."]
 
-    ver = f"++VER({smp.system})"
-    if smp.prereq:
-        ver += f" REQ({','.join(smp.prereq)})"
-    if smp.delete:
-        ver += f" DELETE({','.join(smp.delete)})"
-    out.append(ver)
+    out.extend(_ver_statement(smp))
     out.append(f"   /* {product} {version}".ljust(65) + "*/")
     out.append("   /* Load modules are copied from the LKLIB, not re-bound.".ljust(65) + "*/ .")
 
