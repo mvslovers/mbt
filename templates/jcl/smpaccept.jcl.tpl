@@ -9,9 +9,7 @@ $JOBCARD
 //*   predecessor in delete) or HMA4441 (a library of SRC elements)
 //*   alone: that is the normal end of an upgrade. Not after 8 or
 //*   12: the GUARD below then stops the job.
-//*   Until the ACCEPT a RESTORE can still take the function out
-//*   again. ACCEPT is the point without a way back, so the decision
-//*   is yours and the install job does not make it for you.
+$RESTORE_TEXT
 //*
 //* WHAT THIS JOB DOES
 //*   GUARD     look for $FMID in the target zone (CDS)

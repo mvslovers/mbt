@@ -12,9 +12,9 @@ _CC/370 User's Guide_.
 
 #g(
   [accept job], [The job #var("name")#cmd("-")#var("version")#cmd("-accept.jcl")
-    of an SMP package. Its #cmd("ACCEPT") makes the installed level the one a
-    #cmd("RESTORE") returns to, and its #cmd("CLEANUP") deletes the staging
-    libraries. The user submits it after trying the product.],
+    of an SMP package. Its #cmd("ACCEPT") makes the installed level the
+    accepted one, and its #cmd("CLEANUP") deletes the staging libraries. The
+    user submits it after trying the product.],
   [APF], [The authorized program facility of MVS. A program runs authorized
     only if its _load module_ has authorization code 1 and every library of
     an authorized #cmd("STEPLIB") concatenation is listed as APF-authorized,
@@ -29,7 +29,7 @@ _CC/370 User's Guide_.
     default #var("NAME")#cmd(".DEV.LINKLIB"). It is never the library _SMP_
     installs into.],
   [distribution library], [The library in which _SMP_ keeps the accepted
-    level of each element, the level a #cmd("RESTORE") returns to.],
+    level of each element.],
   [element], [A member that _SMP_ installs and tracks by name, here a
     #cmd("++MAC") or #cmd("++SRC") made from a file of a library with
     #cmd("element") in #cmd("[distribution.library.")#var("dir")#cmd("]").

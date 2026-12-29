@@ -230,7 +230,8 @@ func Build(raw map[string]any, name, ver string, modules []Module, o Options) er
 			"APPLY_EXEC":     condCard("//APPLY   EXEC SMPAPP,COND=", gates(recvGate, applyCheckGate(d))),
 			"CHECK_RC":       applyChkRC,
 			"ACCEPT_SUMMARY": acceptSummary, "ACCEPT_STEP": acceptStep,
-			"CLEANUP_STEP": cleanup,
+			"CLEANUP_STEP":    cleanup,
+			"NO_RESTORE_NOTE": noRestoreNote(d), "RERUN_NOTE": rerunNote(d),
 		})
 	}
 	noSource := ""

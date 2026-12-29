@@ -25,6 +25,10 @@
   "recv": "//* The RECEIVE targets are deleted first: TSO RECEIVE refuses to\n//* merge into an existing dataset, so without this the job would\n//* run exactly once. SET MAXCC=0 keeps a first run, where none of\n//* them exists yet, from failing on the DELETEs.\n//*\n//DELOLD  EXEC PGM=IDCAMS\n//SYSPRINT DD  SYSOUT=*\n//SYSIN    DD  *\n  DELETE QQQ.QQQLOAD NONVSAM SCRATCH PURGE\n  SET MAXCC=0\n/*\n//*\n//* p-1.2.0-load.xmit\n//*   -> QQQ.QQQLOAD\n//RECV1   EXEC PGM=IKJEFT01,DYNAMNBR=20\n//SYSTSPRT DD  SYSOUT=*\n//SYSTSIN  DD  *\n  RECEIVE INDSN('CHANGE.ME.QQQLOAD') -\n    /* VOLUME('CHANGE.ME') */ -\n    DATASET('QQQ.QQQLOAD')\n/*",
   "cleanup": "//*\n//* ---- remove the staging library -----------------------------------\n//* Only reached when everything above worked. Comment the step out\n//* if you would rather keep the shipped modules on the system.\n//*\n//CLEANUP EXEC PGM=IDCAMS,\n//             COND=((0,NE,GUARD.HMASMP),(0,NE,ACCEPT.HMASMP))\n//SYSPRINT DD  SYSOUT=*\n//SYSIN    DD  *\n  DELETE QQQ.QQQLOAD NONVSAM SCRATCH PURGE\n/*\n//",
   "jobname": "BREXXALC",
-  "jobcard": "//PRODINS  JOB (SYS),'PROD INSTALL',\n//             CLASS=A,MSGCLASS=H,MSGLEVEL=(1,1),\n//             REGION=4096K"
+  "jobcard": "//PRODINS  JOB (SYS),'PROD INSTALL',\n//             CLASS=A,MSGCLASS=H,MSGLEVEL=(1,1),\n//             REGION=4096K",
+  "install_end": "//*\n//* ---- WHAT NEXT ----------------------------------------------------\n//* The function is APPLIED, not accepted: a RESTORE can still take it\n//* out again. Try the product. When you want to keep this level,\n//* submit\n//*     prod-1.2.0-accept.jcl\n//* ACCEPT is the point without a way back, so the decision is yours.\n//* That job scratches the staging library, which stays until then.\n//*\n//* If you RESTORE it, or never ACCEPT it, scratch the staging\n//* library yourself, with IDCAMS:\n//*     DELETE QQQ.QQQLOAD NONVSAM SCRATCH PURGE",
+  "no_restore_note": "",
+  "rerun_note": "",
+  "accept_restore": "//*   Until the ACCEPT a RESTORE can still take the function out\n//*   again. ACCEPT is the point without a way back, so the decision\n//*   is yours and the install job does not make it for you."
  }
 }
