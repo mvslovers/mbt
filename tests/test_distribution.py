@@ -287,6 +287,22 @@ class AssembleTest(unittest.TestCase):
         mcs = D.assemble_mcs(dist, ["X"], "p", "1.2.3")
         self.assertIn("++VER(Z038) REQ(TUFS110) DELETE(TUFS122)", mcs)
 
+    def test_a_long_ver_wraps_inside_the_limit(self):
+        # mbt#403; the same cards as TestVerStatement in internal/dist
+        ids = [f"TABC{i:03d}" for i in range(1, 13)]
+        for prereq, delete, want in (
+            ([], ids[:6], ["++VER(Z038) DELETE(" + ",".join(ids[:6]) + ")"]),
+            ([], ids[:7], ["++VER(Z038) DELETE(" + ",".join(ids[:6]) + ",",
+                           " " * 19 + "TABC007)"]),
+            (["TXYZ100"], ids[:5],
+             ["++VER(Z038) REQ(TXYZ100)",
+              "      DELETE(" + ",".join(ids[:5]) + ")"]),
+        ):
+            dist = D.parse(_cfg(prereq=prereq, delete=delete), "V1R1M1")
+            mcs = D.assemble_mcs(dist, ["X"], "p", "1.1.1")
+            self.assertEqual(mcs.split("\n")[1:1 + len(want) + 1],
+                             want + ["   /* p 1.1.1".ljust(65) + "*/"])
+
     def test_delete_rejects_a_malformed_id(self):
         with self.assertRaises(D.DistributionError):
             D.parse(_cfg(delete=["NOPE"]), "V1R2M3")

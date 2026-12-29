@@ -61,22 +61,43 @@ func modStatement(mod, lklibDD, distlibDD string, aliases []string) ([]string, e
 	return []string{head, talias}, nil
 }
 
+// verStatement: the ++VER without its closing period, which follows the
+// comment cards. It is one card as long as it fits. An operand that would run
+// past column 71 continues on further cards, and DELETE starts a card of its
+// own when it does not fit behind the REQ.
+func verStatement(smp SMP) []string {
+	lines := []string{fmt.Sprintf("++VER(%s)", smp.System)}
+	operand := func(name string, ids []string, first bool) {
+		if len(ids) == 0 {
+			return
+		}
+		last := len(lines) - 1
+		head := lines[last] + " " + name + "("
+		if card := head + strings.Join(ids, ",") + ")"; len(card) <= maxCardCol {
+			lines[last] = card
+			return
+		}
+		if first {
+			lines = wrapNames(head, ids)
+		} else {
+			lines = append(lines, wrapNames("      "+name+"(", ids)...)
+		}
+	}
+	operand("REQ", smp.Prereq, true)
+	operand("DELETE", smp.Delete, len(smp.Prereq) == 0)
+	return lines
+}
+
 // AssembleMCS builds the SYSMOD as card images.
 func AssembleMCS(d *Distribution, modules []string, product, version string, aliases map[string][]string) (string, error) {
 	smp := d.SMP
 	out := []string{fmt.Sprintf("++FUNCTION(%s) .", smp.FMID)}
-	ver := fmt.Sprintf("++VER(%s)", smp.System)
-	if len(smp.Prereq) > 0 {
-		ver += fmt.Sprintf(" REQ(%s)", strings.Join(smp.Prereq, ","))
-	}
-	if len(smp.Delete) > 0 {
-		ver += fmt.Sprintf(" DELETE(%s)", strings.Join(smp.Delete, ","))
-	}
 	end := " ."
 	if len(d.Systems) > 0 {
 		end = ""
 	}
-	out = append(out, ver,
+	out = append(out, verStatement(smp)...)
+	out = append(out,
 		ljust(fmt.Sprintf("   /* %s %s", product, version), 65)+"*/",
 		ljust("   /* Load modules are copied from the LKLIB, not re-bound.", 65)+"*/"+end,
 	)
